@@ -223,7 +223,7 @@ public class MainActivity extends Activity {
 
             ImageView icon = new ImageView(this);
             LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(24), dp(24));
-            iconLp.marginEnd = dp(10);
+            iconLp.setMarginEnd(dp(10));
             icon.setLayoutParams(iconLp);
             icon.setImageBitmap(NothingGraphics.loadAppIconBitmap(pm, e.packageName, dp(24)));
             row.addView(icon);
@@ -290,7 +290,7 @@ public class MainActivity extends Activity {
 
             ImageView icon = new ImageView(this);
             LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(20), dp(20));
-            iconLp.marginEnd = dp(10);
+            iconLp.setMarginEnd(dp(10));
             icon.setLayoutParams(iconLp);
             icon.setImageBitmap(NothingGraphics.loadAppIconBitmap(pm, e.packageName, dp(20)));
             row.addView(icon);
