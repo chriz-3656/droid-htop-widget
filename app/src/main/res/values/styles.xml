@@ -6,13 +6,13 @@
         <item name="android:navigationBarColor">@color/bg_terminal</item>
     </style>
 
-    <color name="bg_terminal">#0D1117</color>
-    <color name="bg_panel">#161B22</color>
-    <color name="border_subtle">#30363D</color>
-    <color name="text_primary">#E6EDF3</color>
-    <color name="text_muted">#8B949E</color>
+    <color name="bg_terminal">#000000</color>
+    <color name="bg_panel">#121316</color>
+    <color name="border_subtle">#26282C</color>
+    <color name="text_primary">#F4F4F4</color>
+    <color name="text_muted">#8E9299</color>
+    <color name="accent_red">#D71921</color>
     <color name="accent_green">#3FB950</color>
-    <color name="accent_cyan">#58A6FF</color>
+    <color name="accent_cyan">#F4F4F4</color>
     <color name="accent_amber">#D29922</color>
-    <color name="accent_red">#F85149</color>
 </resources>

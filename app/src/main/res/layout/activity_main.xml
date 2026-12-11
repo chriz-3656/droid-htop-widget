@@ -2,41 +2,48 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_terminal"
+    android:background="#000000"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="14dp">
 
-    <!-- Top Control Bar -->
+    <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingBottom="8dp">
+        android:paddingBottom="10dp">
+
+        <ImageView
+            android:id="@+id/iv_main_logo"
+            android:layout_width="132dp"
+            android:layout_height="22dp"
+            android:contentDescription="DROID HTOP"
+            android:scaleType="fitStart" />
 
         <TextView
             android:id="@+id/tv_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:fontFamily="monospace"
-            android:text="droid-htop"
-            android:textColor="@color/accent_green"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:text="UP --"
+            android:textColor="#8E9299"
+            android:textSize="11sp" />
 
         <Button
             android:id="@+id/btn_usage_perm"
             android:layout_width="wrap_content"
             android:layout_height="34dp"
             android:layout_marginEnd="6dp"
-            android:background="@drawable/btn_bg"
+            android:background="@drawable/pill_red_bg"
             android:fontFamily="monospace"
             android:minHeight="0dp"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:text="USAGE PERM"
-            android:textColor="@color/accent_amber"
+            android:text="USAGE"
+            android:textColor="#F4F4F4"
             android:textSize="11sp"
             android:visibility="gone" />
 
@@ -45,27 +52,27 @@
             android:layout_width="wrap_content"
             android:layout_height="34dp"
             android:layout_marginEnd="6dp"
-            android:background="@drawable/btn_bg"
+            android:background="@drawable/pill_dark_bg"
             android:fontFamily="monospace"
             android:minHeight="0dp"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
             android:text="+ WIDGET"
-            android:textColor="@color/accent_cyan"
+            android:textColor="#F4F4F4"
             android:textSize="11sp" />
 
         <Button
             android:id="@+id/btn_refresh_now"
             android:layout_width="wrap_content"
             android:layout_height="34dp"
-            android:background="@drawable/btn_bg"
+            android:background="@drawable/pill_red_bg"
             android:fontFamily="monospace"
             android:minHeight="0dp"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:text="REFRESH"
-            android:textColor="@color/accent_green"
-            android:textSize="11sp" />
+            android:text="↻"
+            android:textColor="#F4F4F4"
+            android:textSize="14sp" />
     </LinearLayout>
 
     <ScrollView
@@ -79,81 +86,303 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- System Health Panel -->
-            <TextView
+            <!-- Bento 2x2 Health Cards -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/bg_panel"
-                android:fontFamily="monospace"
-                android:padding="6dp"
-                android:text="SYSTEM HEALTH"
-                android:textColor="@color/accent_cyan"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tv_sys_health"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:lineSpacingExtra="3dp"
-                android:padding="8dp"
-                android:text="Loading..."
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="12dp">
 
-            <!-- Digital Wellbeing Panel -->
-            <TextView
-                android:id="@+id/tv_wellbeing_header"
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:text="RAM"
+                            android:textColor="#8E9299"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_m_ram_pct"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="--%"
+                            android:textColor="#F4F4F4"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_m_ram_sub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="monospace"
+                        android:text="--"
+                        android:textColor="#A8ADB5"
+                        android:textSize="10.5sp" />
+
+                    <ImageView
+                        android:id="@+id/iv_m_ram_dots"
+                        android:layout_width="match_parent"
+                        android:layout_height="14dp"
+                        android:layout_marginTop="7dp"
+                        android:contentDescription="RAM dots"
+                        android:scaleType="fitXY" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:text="● CPU"
+                            android:textColor="#D71921"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_m_cpu_pct"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="--%"
+                            android:textColor="#F4F4F4"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_m_cpu_sub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="monospace"
+                        android:text="--"
+                        android:textColor="#A8ADB5"
+                        android:textSize="10.5sp" />
+
+                    <ImageView
+                        android:id="@+id/iv_m_cpu_dots"
+                        android:layout_width="match_parent"
+                        android:layout_height="14dp"
+                        android:layout_marginTop="7dp"
+                        android:contentDescription="CPU dots"
+                        android:scaleType="fitXY" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@color/bg_panel"
-                android:fontFamily="monospace"
-                android:padding="6dp"
-                android:text="DIGITAL WELLBEING (TODAY)"
-                android:textColor="@color/accent_cyan"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal">
 
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:text="STORAGE"
+                            android:textColor="#8E9299"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_m_dsk_pct"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="--%"
+                            android:textColor="#F4F4F4"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_m_dsk_sub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="monospace"
+                        android:text="--"
+                        android:textColor="#A8ADB5"
+                        android:textSize="10.5sp" />
+
+                    <ImageView
+                        android:id="@+id/iv_m_dsk_dots"
+                        android:layout_width="match_parent"
+                        android:layout_height="14dp"
+                        android:layout_marginTop="7dp"
+                        android:contentDescription="Storage dots"
+                        android:scaleType="fitXY" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_m_bat_label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:text="BATTERY"
+                            android:textColor="#8E9299"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_m_bat_pct"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="--%"
+                            android:textColor="#F4F4F4"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_m_bat_sub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="monospace"
+                        android:text="--"
+                        android:textColor="#A8ADB5"
+                        android:textSize="10.5sp" />
+
+                    <ImageView
+                        android:id="@+id/iv_m_bat_dots"
+                        android:layout_width="match_parent"
+                        android:layout_height="14dp"
+                        android:layout_marginTop="7dp"
+                        android:contentDescription="Battery dots"
+                        android:scaleType="fitXY" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Digital Wellbeing Card -->
             <LinearLayout
-                android:id="@+id/ll_usage_list"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/card_bg"
                 android:orientation="vertical"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp" />
+                android:padding="12dp">
 
-            <!-- Active & Recent Tasks Panel -->
+                <TextView
+                    android:id="@+id/tv_wellbeing_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:paddingBottom="6dp"
+                    android:text="DIGITAL WELLBEING TODAY"
+                    android:textColor="#8E9299"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/ll_usage_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- Active & Recent Tasks Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/card_bg"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:paddingBottom="6dp"
+                    android:text="● RECENT TASKS (TAP FOR APP INFO)"
+                    android:textColor="#D71921"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/ll_tasks_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@color/bg_panel"
                 android:fontFamily="monospace"
-                android:padding="6dp"
-                android:text="RECENT &amp; ACTIVE TASKS (TAP FOR APP INFO)"
-                android:textColor="@color/accent_green"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/ll_tasks_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingTop="4dp"
-                android:paddingBottom="8dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:paddingTop="6dp"
-                android:paddingBottom="12dp"
-                android:text="Zero background services • Updates when open or via widget refresh"
-                android:textColor="@color/text_muted"
-                android:textSize="10sp" />
+                android:paddingTop="10dp"
+                android:paddingBottom="14dp"
+                android:text="ZERO BACKGROUND SERVICES • REFRESHES ON OPEN OR WIDGET TAP"
+                android:textColor="#6E737B"
+                android:textSize="9.5sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

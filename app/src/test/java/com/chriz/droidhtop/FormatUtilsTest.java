@@ -34,4 +34,11 @@ public class FormatUtilsTest {
         assertEquals("Demo      ", FormatUtils.fitLabel("Demo", 10));
         assertEquals("VeryLongA…", FormatUtils.fitLabel("VeryLongAppName", 10));
     }
+
+    @Test
+    public void thresholdColor_mapsNothingPalette() {
+        assertEquals(NothingGraphics.COLOR_WHITE, NothingGraphics.thresholdColor(40, 75, 90));
+        assertEquals(NothingGraphics.COLOR_AMBER, NothingGraphics.thresholdColor(80, 75, 90));
+        assertEquals(NothingGraphics.COLOR_NOTHING_RED, NothingGraphics.thresholdColor(92, 75, 90));
+    }
 }

@@ -5,15 +5,19 @@ import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -21,19 +25,19 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Foreground htop & Digital Wellbeing dashboard activity. Refreshes only while visible.
+ * Nothing OS style foreground htop & Digital Wellbeing dashboard. Refreshes only while visible.
  */
 public class MainActivity extends Activity {
 
     private static final long FOREGROUND_REFRESH_MS = 3000L;
 
     private TextView tvTitle;
-    private TextView tvSysHealth;
+    private TextView tvRamPct, tvRamSub, tvCpuPct, tvCpuSub, tvDskPct, tvDskSub, tvBatLabel, tvBatPct, tvBatSub;
+    private ImageView ivRamDots, ivCpuDots, ivDskDots, ivBatDots;
     private TextView tvWellbeingHeader;
     private LinearLayout llUsageList;
     private LinearLayout llTasksList;
     private Button btnUsagePerm;
-    private Button btnPinWidget;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refreshTick = new Runnable() {
@@ -49,13 +53,33 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        ImageView ivLogo = findViewById(R.id.iv_main_logo);
+        ivLogo.setImageBitmap(NothingGraphics.drawDotMatrixText(
+                "DROID·HTOP", NothingGraphics.COLOR_WHITE, NothingGraphics.COLOR_NOTHING_RED, 4));
+
         tvTitle = findViewById(R.id.tv_title);
-        tvSysHealth = findViewById(R.id.tv_sys_health);
+        tvRamPct = findViewById(R.id.tv_m_ram_pct);
+        tvRamSub = findViewById(R.id.tv_m_ram_sub);
+        ivRamDots = findViewById(R.id.iv_m_ram_dots);
+
+        tvCpuPct = findViewById(R.id.tv_m_cpu_pct);
+        tvCpuSub = findViewById(R.id.tv_m_cpu_sub);
+        ivCpuDots = findViewById(R.id.iv_m_cpu_dots);
+
+        tvDskPct = findViewById(R.id.tv_m_dsk_pct);
+        tvDskSub = findViewById(R.id.tv_m_dsk_sub);
+        ivDskDots = findViewById(R.id.iv_m_dsk_dots);
+
+        tvBatLabel = findViewById(R.id.tv_m_bat_label);
+        tvBatPct = findViewById(R.id.tv_m_bat_pct);
+        tvBatSub = findViewById(R.id.tv_m_bat_sub);
+        ivBatDots = findViewById(R.id.iv_m_bat_dots);
+
         tvWellbeingHeader = findViewById(R.id.tv_wellbeing_header);
         llUsageList = findViewById(R.id.ll_usage_list);
         llTasksList = findViewById(R.id.ll_tasks_list);
         btnUsagePerm = findViewById(R.id.btn_usage_perm);
-        btnPinWidget = findViewById(R.id.btn_pin_widget);
+        Button btnPinWidget = findViewById(R.id.btn_pin_widget);
         Button btnRefreshNow = findViewById(R.id.btn_refresh_now);
 
         btnUsagePerm.setOnClickListener(new View.OnClickListener() {
@@ -113,85 +137,204 @@ public class MainActivity extends Activity {
     private void renderDashboard() {
         SystemHealthReader.HealthSnapshot health = SystemHealthReader.read(this);
         UsageTracker.UsageSnapshot usage = UsageTracker.readToday(this);
+        PackageManager pm = getPackageManager();
 
-        tvTitle.setText("droid-htop • up " + FormatUtils.formatDuration(health.uptimeMs));
+        tvTitle.setText("UP " + FormatUtils.formatDuration(health.uptimeMs).toUpperCase(Locale.US));
 
-        StringBuilder sys = new StringBuilder();
-        sys.append(SystemHealthReader.formatMemoryLine(health)).append('\n');
-        sys.append(SystemHealthReader.formatCpuLine(health)).append('\n');
-        sys.append(SystemHealthReader.formatStorageLine(health)).append('\n');
-        sys.append(SystemHealthReader.formatBatteryLine(health));
+        // RAM
+        tvRamPct.setText(health.ramPercent + "%");
+        String ramSub = FormatUtils.formatBytes(health.ramUsedBytes) + " / " + FormatUtils.formatBytes(health.ramTotalBytes);
+        if (health.swapTotalBytes > 0) {
+            ramSub += " • Z:" + FormatUtils.formatBytes(health.swapUsedBytes);
+        }
+        tvRamSub.setText(ramSub);
+        ivRamDots.setImageBitmap(NothingGraphics.drawDotBar(
+                health.ramPercent, 14, 240, 20,
+                NothingGraphics.thresholdColor(health.ramPercent, 75, 90)));
+
+        // CPU
+        int cpuPct = health.cpuMaxMhz > 0 ? health.cpuFreqPercent : 50;
+        tvCpuPct.setText(health.cpuMaxMhz > 0 ? (cpuPct + "%") : (health.cpuCores + "C"));
+        tvCpuSub.setText(health.cpuMaxMhz > 0
+                ? (health.cpuCurMhz + "/" + health.cpuMaxMhz + "MHz • " + health.cpuCores + "c")
+                : (health.loadAvg != null ? ("LOAD " + health.loadAvg) : "ACTIVE"));
+        ivCpuDots.setImageBitmap(NothingGraphics.drawDotBar(
+                cpuPct, 14, 240, 20,
+                NothingGraphics.thresholdColor(cpuPct, 80, 95)));
+
+        // Storage
+        tvDskPct.setText(health.intPercent + "%");
+        String dskSub = "INT " + FormatUtils.formatBytes(health.intUsedBytes) + "/" + FormatUtils.formatBytes(health.intTotalBytes);
+        if (health.hasSdCard) {
+            dskSub = "INT " + FormatUtils.formatBytes(health.intUsedBytes) + " | SD " + FormatUtils.formatBytes(health.sdUsedBytes);
+        }
+        tvDskSub.setText(dskSub);
+        ivDskDots.setImageBitmap(NothingGraphics.drawDotBar(
+                health.intPercent, 14, 240, 20,
+                NothingGraphics.thresholdColor(health.intPercent, 75, 90)));
+
+        // Battery
+        tvBatLabel.setText(health.batteryCharging ? "BAT • CHG" : "BATTERY");
+        tvBatLabel.setTextColor(health.batteryCharging ? NothingGraphics.COLOR_NOTHING_RED : 0xFF8E9299);
+        tvBatPct.setText(health.batteryLevel + "%");
+        String batSub = String.format(Locale.US, "%.1f°C • %.2fV • %s",
+                health.batteryTempC, health.batteryVolts, health.batteryHealth);
         if (health.batteryCurrentMa != 0) {
-            sys.append(String.format(Locale.US, " | %dmA", health.batteryCurrentMa));
+            batSub += " • " + health.batteryCurrentMa + "mA";
         }
-        if (health.lowMemory) {
-            sys.append("\nWARN: Low RAM state active");
-        }
-        tvSysHealth.setText(sys.toString());
+        tvBatSub.setText(batSub);
+        int batColor = health.batteryCharging
+                ? NothingGraphics.COLOR_GREEN
+                : (health.batteryLevel <= 20 ? NothingGraphics.COLOR_NOTHING_RED : NothingGraphics.COLOR_WHITE);
+        ivBatDots.setImageBitmap(NothingGraphics.drawDotBar(health.batteryLevel, 14, 240, 20, batColor));
 
         btnUsagePerm.setVisibility(usage.hasPermission ? View.GONE : View.VISIBLE);
 
         if (!usage.hasPermission) {
             tvWellbeingHeader.setText("DIGITAL WELLBEING • USAGE ACCESS REQUIRED");
             llUsageList.removeAllViews();
-            llUsageList.addView(makeInfoRow("Tap USAGE PERM above and enable Droid htop", 0xFFD29922));
+            llUsageList.addView(makeMessageRow("Tap USAGE above and enable Droid htop", 0xFFD71921));
             llTasksList.removeAllViews();
-            llTasksList.addView(makeInfoRow("Waiting for Usage Access permission", 0xFF8B949E));
+            llTasksList.addView(makeMessageRow("Waiting for Usage Access permission", 0xFF8E9299));
             return;
         }
 
-        tvWellbeingHeader.setText("DIGITAL WELLBEING TODAY • Total: "
-                + FormatUtils.formatDuration(usage.totalScreenTimeMs));
-        renderAppRows(llUsageList, usage.topAppsToday, usage.totalScreenTimeMs, false);
-        renderAppRows(llTasksList, usage.recentTasks, usage.totalScreenTimeMs, true);
+        tvWellbeingHeader.setText("DIGITAL WELLBEING TODAY • "
+                + FormatUtils.formatDuration(usage.totalScreenTimeMs).toUpperCase(Locale.US));
+        renderUsageCards(pm, usage.topAppsToday, usage.totalScreenTimeMs);
+        renderTaskRows(pm, usage.recentTasks);
     }
 
-    private void renderAppRows(LinearLayout container, List<UsageTracker.AppUsageEntry> items,
-                               long totalMs, boolean showAge) {
-        container.removeAllViews();
+    private void renderUsageCards(PackageManager pm, List<UsageTracker.AppUsageEntry> items, long totalMs) {
+        llUsageList.removeAllViews();
         if (items.isEmpty()) {
-            container.addView(makeInfoRow("No entries recorded today", 0xFF8B949E));
+            llUsageList.addView(makeMessageRow("No foreground usage recorded today", 0xFF8E9299));
             return;
         }
-        long now = System.currentTimeMillis();
         int limit = Math.min(25, items.size());
         for (int i = 0; i < limit; i++) {
             final UsageTracker.AppUsageEntry e = items.get(i);
-            String text;
-            if (showAge) {
-                String tag = e.activeNow ? "ACTIVE" : FormatUtils.formatAge(Math.max(0L, now - e.lastUsedMs));
-                text = String.format(Locale.US, "%s [%6s] %s",
-                        FormatUtils.fitLabel(e.label, 15),
-                        tag,
-                        FormatUtils.formatDuration(e.foregroundMs));
-            } else {
-                int pct = FormatUtils.safePercent(e.foregroundMs, totalMs);
-                text = String.format(Locale.US, "%s %7s %s",
-                        FormatUtils.fitLabel(e.label, 14),
-                        FormatUtils.formatDuration(e.foregroundMs),
-                        FormatUtils.asciiBar(pct, 8));
+            int pct = FormatUtils.safePercent(e.foregroundMs, totalMs);
+
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(2), dp(6), dp(2), dp(6));
+
+            ImageView icon = new ImageView(this);
+            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(24), dp(24));
+            iconLp.marginEnd = dp(10);
+            icon.setLayoutParams(iconLp);
+            icon.setImageBitmap(NothingGraphics.loadAppIconBitmap(pm, e.packageName, dp(24)));
+            row.addView(icon);
+
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            LinearLayout topLine = new LinearLayout(this);
+            topLine.setOrientation(LinearLayout.HORIZONTAL);
+
+            TextView nameTv = new TextView(this);
+            nameTv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            nameTv.setText(e.label);
+            nameTv.setTextColor(0xFFF4F4F4);
+            nameTv.setTextSize(12.5f);
+            if (i == 0) {
+                nameTv.setTypeface(null, Typeface.BOLD);
             }
-            int color = e.activeNow ? 0xFF3FB950 : 0xFFE6EDF3;
-            TextView row = makeInfoRow(text, color);
+            topLine.addView(nameTv);
+
+            TextView timeTv = new TextView(this);
+            timeTv.setText(FormatUtils.formatDuration(e.foregroundMs) + " • " + pct + "%");
+            timeTv.setTextColor(i == 0 ? 0xFFF4F4F4 : 0xFFA8ADB5);
+            timeTv.setTextSize(11.5f);
+            timeTv.setTypeface(Typeface.MONOSPACE);
+            topLine.addView(timeTv);
+            col.addView(topLine);
+
+            ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            LinearLayout.LayoutParams pbLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(4));
+            pbLp.topMargin = dp(4);
+            pb.setLayoutParams(pbLp);
+            pb.setMax(100);
+            pb.setProgress(Math.max(2, pct));
+            pb.setProgressDrawable(getDrawable(i == 0 ? R.drawable.progress_nothing_red : R.drawable.progress_nothing_white));
+            col.addView(pb);
+
+            row.addView(col);
             row.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     openAppDetails(e.packageName);
                 }
             });
-            container.addView(row);
+            llUsageList.addView(row);
         }
     }
 
-    private TextView makeInfoRow(String text, int color) {
+    private void renderTaskRows(PackageManager pm, List<UsageTracker.AppUsageEntry> items) {
+        llTasksList.removeAllViews();
+        if (items.isEmpty()) {
+            llTasksList.addView(makeMessageRow("No recent tasks today", 0xFF8E9299));
+            return;
+        }
+        long now = System.currentTimeMillis();
+        int limit = Math.min(25, items.size());
+        for (int i = 0; i < limit; i++) {
+            final UsageTracker.AppUsageEntry e = items.get(i);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(2), dp(5), dp(2), dp(5));
+
+            ImageView icon = new ImageView(this);
+            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(20), dp(20));
+            iconLp.marginEnd = dp(10);
+            icon.setLayoutParams(iconLp);
+            icon.setImageBitmap(NothingGraphics.loadAppIconBitmap(pm, e.packageName, dp(20)));
+            row.addView(icon);
+
+            TextView nameTv = new TextView(this);
+            nameTv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            nameTv.setText(e.label);
+            nameTv.setTextColor(e.activeNow ? 0xFFF4F4F4 : 0xFFD0D4DA);
+            nameTv.setTextSize(12f);
+            row.addView(nameTv);
+
+            String tag = e.activeNow ? "ACTIVE" : FormatUtils.formatAge(Math.max(0L, now - e.lastUsedMs));
+            TextView tagTv = new TextView(this);
+            tagTv.setText(tag);
+            tagTv.setTextColor(e.activeNow ? NothingGraphics.COLOR_NOTHING_RED : 0xFF8E9299);
+            tagTv.setTextSize(11f);
+            tagTv.setTypeface(Typeface.MONOSPACE);
+            tagTv.setPadding(dp(8), 0, dp(10), 0);
+            row.addView(tagTv);
+
+            TextView durTv = new TextView(this);
+            durTv.setText(FormatUtils.formatDuration(e.foregroundMs));
+            durTv.setTextColor(0xFFA8ADB5);
+            durTv.setTextSize(11f);
+            durTv.setTypeface(Typeface.MONOSPACE);
+            row.addView(durTv);
+
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openAppDetails(e.packageName);
+                }
+            });
+            llTasksList.addView(row);
+        }
+    }
+
+    private TextView makeMessageRow(String text, int color) {
         TextView tv = new TextView(this);
         tv.setText(text);
         tv.setTextColor(color);
-        tv.setTextSize(11.5f);
+        tv.setTextSize(12f);
         tv.setTypeface(Typeface.MONOSPACE);
-        int padH = dp(8);
-        int padV = dp(5);
-        tv.setPadding(padH, padV, padH, padV);
+        tv.setPadding(dp(4), dp(6), dp(4), dp(6));
         return tv;
     }
 
