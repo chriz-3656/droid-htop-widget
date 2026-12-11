@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DroidHtop" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/bg_terminal</item>
+        <item name="android:statusBarColor">@color/bg_terminal</item>
+        <item name="android:navigationBarColor">@color/bg_terminal</item>
+    </style>
+
+    <color name="bg_terminal">#0D1117</color>
+    <color name="bg_panel">#161B22</color>
+    <color name="border_subtle">#30363D</color>
+    <color name="text_primary">#E6EDF3</color>
+    <color name="text_muted">#8B949E</color>
+    <color name="accent_green">#3FB950</color>
+    <color name="accent_cyan">#58A6FF</color>
+    <color name="accent_amber">#D29922</color>
+    <color name="accent_red">#F85149</color>
+</resources>
